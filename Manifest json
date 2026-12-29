@@ -1,0 +1,12 @@
+
+{
+  "name": "AI Trading Signals Libertex",
+  "short_name": "AI Trading",
+  "description": "AI Trading Signals",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080d18",
+  "theme_color": "#080d18",
+  "orientation": "portrait"
+}
