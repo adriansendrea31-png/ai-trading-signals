@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<link rel="manifest" href="manifest.json">
+<title>AI Trading Signals</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d18;color:white;
+ font-family:Arial,sans-serif;padding:18px;
+}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:24px}
+small{color:#91a0b8}
+.panel{
+ background:#121d2e;padding:18px;
+ border-radius:16px;margin:17px 0;
+ border:1px solid #26364d;
+}
+button{
+ border:0;border-radius:10px;padding:13px;
+ font-weight:bold;cursor:pointer;
+}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}
+nav button{background:#25344a;color:white;flex:1}
+nav button.active{background:#20c997;color:#06130e}
+.green{background:#168b62;color:white}
+.red{background:#bd3949;color:white}
+.yellow{background:#b68a27;color:white}
+.blue{background:#2768bd;color:white}
+.market{
+ display:flex;justify-content:space-between;
+ padding:14px 0;border-bottom:1px solid #29364a;
+}
+.wait{color:#f5c85e;font-weight:bold}
+#markets{margin-top:10px}
+.full{width:100%;margin-top:10px}
+input{
+ background:#080d18;color:white;border:1px solid #394b65;
+ border-radius:8px;padding:12px;width:100%;
+ margin-top:8px;
+}
+section{display:none}
+section.active{display:block}
+footer{text-align:center;color:#8290a5;font-size:12px;margin:25px}
+</style>
+</head>
+
+<body>
+
+<header>
+<div>
+<h1>AI Trading Signals</h1>
+<small>LIBERTEX EDITION</small>
+</div>
+<span style="color:#22ce99">● ONLINE UI</span>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">Главная</button>
+<button onclick="showPage('markets',this)">Рынки</button>
+<button onclick="showPage('risk',this)">Риск</button>
+<button onclick="showPage('settings',this)">Настройки</button>
+</nav>
+
+<section id="home" class="active">
+
+<div class="panel">
+<h3>Состояние системы</h3>
+<div class="market">
+<span>Котировки</span>
+<b class="wait">Не подключены</b>
+</div>
+<div class="market">
+<span>AI-анализ</span>
+<b class="wait">Ожидание данных</b>
+</div>
+<div class="market">
+<span>Автоторговля</span>
+<b class="wait">Выключена</b>
+</div>
+</div>
+
+<div class="panel">
+<h3>Торговые сигналы</h3>
+<div id="markets"></div>
+<button class="blue full" onclick="refresh()">🔄 Обновить</button>
+</div>
+
+</section>
+
+<section id="markets">
+
+<div class="panel">
+<h3>Фильтр сигналов</h3>
+<button class="green" onclick="filter('BUY')">BUY</button>
+<button class="red" onclick="filter('SELL')">SELL</button>
+<button class="yellow" onclick="filter('WAIT')">WAIT</button>
+<button class="blue" onclick="filter('ALL')">ВСЕ</button>
+<div id="filtered"></div>
+</div>
+
+</section>
+
+<section id="risk">
+
+<div class="panel">
+<h3>Управление рисками</h3>
+<label>Риск на сделку (%)</label>
+<input id="riskValue" type="number" value="0.5" min="0.25" max="0.5" step="0.05">
+<label>Размер капитала ($)</label>
+<input id="capital" type="number" placeholder="Например 1000">
+<button class="green full" onclick="calculate()">Рассчитать риск</button>
+<h3 id="riskResult">Введите капитал</h3>
+</div>
+
+</section>
+
+<section id="settings">
+
+<div class="panel">
+<h3>Настройки</h3>
+<div class="market">
+<span>Платформа</span>
+<b>Libertex</b>
+</div>
+<div class="market">
+<span>Таймфреймы</span>
+<b>D1/H4/H1/M15</b>
+</div>
+<button class="blue full" onclick="installApp()">📱 Установить приложение</button>
+<button class="yellow full" onclick="alert('Подключение Libertex ещё не настроено.')">Подключить Libertex</button>
+</div>
+
+</section>
+
+<footer>
+AI Trading Signals © 2026<br>
+Демонстрационная версия. Реальные сигналы не подключены.
+</footer>
+
+<script>
+
+const instruments=[
+"EUR/USD","GBP/USD","USD/JPY","CAD/JPY",
+"XAU/USD","XAG/USD","BRENT","NASDAQ",
+"S&P 500","BTC/USD","ETH/USD"
+];
+
+function showPage(id,btn){
+ document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+}
+
+function render(list,target){
+ document.getElementById(target).innerHTML=list.map(name=>`
+ <div class="market">
+ <b>${name}</b>
+ <span class="wait">WAIT</span>
+ </div>`).join("");
+}
+
+function refresh(){
+ render(instruments,"markets");
+ render(instruments,"filtered");
+}
+
+function filter(type){
+ let list=type==="ALL"?instruments:[];
+ render(list,"filtered");
+}
+
+function calculate(){
+ let capital=Number(document.getElementById("capital").value);
+ let risk=Number(document.getElementById("riskValue").value);
+ if(capital<=0||risk<0.25||risk>0.5){
+  document.getElementById("riskResult").innerText="Проверьте введённые данные";
+  return;
+ }
+ document.getElementById("riskResult").innerText=
+ "Максимальный риск: $"+(capital*risk/100).toFixed(2);
+}
+
+let installPrompt;
+
+window.addEventListener("beforeinstallprompt",e=>{
+ e.preventDefault();
+ installPrompt=e;
+});
+
+async function installApp(){
+ if(installPrompt){
+  installPrompt.prompt();
+  installPrompt=null;
+ }else{
+  alert("На iPhone: Safari → Поделиться → На экран Домой. На Linux используйте меню установки браузера.");
+ }
+}
+
+if("serviceWorker" in navigator){
+ navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
+
+refresh();
+
+</script>
+</body>
+</html>
